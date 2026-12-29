@@ -24,9 +24,16 @@ async function ouvidas(desde, antesDe) { // as músicas ouvidas no período, de 
   return todas;
 }
 function maisOuvidos(musicas, dias) { // conta por disco; no empate, vale a ordem do nome, para a lista não mudar à toa
-  const desde = meiaNoite - dias * 86400, m = new Map;
-  for (const { listened_at, track_metadata: t } of musicas) if (listened_at >= desde && t.release_name) { const k = igual(t.release_name) + '|' + igual(t.artist_name), d = m.get(k) || [t.release_name, t.artist_name, 0]; d[2]++; m.set(k, d) }
-  return { de: menos(dias), ate: menos(1), itens: [...m.values()].sort((a, b) => b[2] - a[2] || a[0].localeCompare(b[0])).slice(0, DISCOS.quantos).map(d => [...d, noLastfm(d[1], d[0])]) };
+  const desde = meiaNoite - dias * 86400, porNome = new Map, soma = (o, k, n = 1) => { o[k] = (o[k] || 0) + n };
+  for (const { listened_at, track_metadata: t } of musicas) if (listened_at >= desde && t.release_name) { // o artista vem da faixa: um disco com convidados chega repartido entre vários nomes
+    const nome = igual(t.release_name), quem = igual(t.artist_name), ids = [t.additional_info?.lastfm_release_mbid, t.mbid_mapping?.release_group_mbid].filter(Boolean), l = porNome.get(nome) || porNome.set(nome, []).get(nome);
+    const iguais = l.filter(d => d.quem.has(quem) || ids.some(i => d.ids.has(i))), d = iguais[0] || { nome: t.release_name, quem: new Set, ids: new Set, artistas: {}, vezes: 0 }; if (!iguais[0]) l.push(d);
+    d.vezes++; d.quem.add(quem); ids.forEach(i => d.ids.add(i)); soma(d.artistas, t.artist_name);
+    for (const o of iguais.slice(1)) { l.splice(l.indexOf(o), 1); d.vezes += o.vezes; o.quem.forEach(x => d.quem.add(x)); o.ids.forEach(x => d.ids.add(x)); for (const a in o.artistas) soma(d.artistas, a, o.artistas[a]) } // dois pedaços do mesmo disco
+  }
+  const fila = [...porNome.values()].flat().sort((a, b) => b.vezes - a.vezes || a.nome.localeCompare(b.nome)).map(d => { const a = Object.entries(d.artistas).sort((x, y) => y[1] - x[1])[0][0]; return [d.nome, a, d.vezes, noLastfm(a, d.nome)] });
+  console.log(`${dias} dias, os que ficaram de fora por pouco:`, fila.slice(DISCOS.quantos, DISCOS.quantos + 5).map(d => `${d[2]} ${d[0]} (${d[1]})`).join('; '));
+  return { de: menos(dias), ate: menos(1), itens: fila.slice(0, DISCOS.quantos) };
 }
 
 const igual = s => s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '') || s;
