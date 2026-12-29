@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kauan França</title>
+<meta name="description" content="Portfólio de Kauan França, desenvolvedor e analista de dados: um quarto em 3D com uma TV de tubo, oito projetos em caixas de jogo e uma pasta de peças visuais. Em português e inglês.">
+<meta property="og:title" content="Kauan França">
+<meta property="og:description" content="Um quarto em 3D, uma TV de tubo e oito projetos em caixas de jogo.">
+<meta property="og:type" content="website">
+{{og}}
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5'/%3E%3Cg fill='%238fd4ff'%3E%3Ccircle cx='16' cy='6' r='2.6'/%3E%3Ccircle cx='23' cy='9' r='2.6'/%3E%3Ccircle cx='26' cy='16' r='2.6'/%3E%3Ccircle cx='23' cy='23' r='2.6'/%3E%3Ccircle cx='16' cy='26' r='2.6'/%3E%3Ccircle cx='9' cy='23' r='2.6'/%3E%3Ccircle cx='6' cy='16' r='2.6'/%3E%3Ccircle cx='9' cy='9' r='2.6'/%3E%3C/g%3E%3C/svg%3E">
+<style>{{estilo}}</style>
+<script>document.documentElement.className = 'js'</script>
+</head>
+<body>
+<canvas id="tv" aria-hidden="true"></canvas>
+
+<section id="partida" aria-label="Idioma, language">
+  <ol>{{boot}}</ol>
+  <div class="linguas">
+    <button type="button" lang="pt-BR">Português</button>
+    <button type="button" lang="en">English</button>
+  </div>
+</section>
+
+<section id="sala" data-a="quarto">
+  <div class="plaquinha">
+    <p class="tira digita" data-t="oficio"></p>
+    <p class="tira hora-sala" aria-hidden="true"></p>
+  </div>
+  <nav class="coisas" data-a="coisas">{{coisas}}</nav>
+  <div class="discos">
+    <h2 class="tira"></h2>
+    <ol></ol>
+    <p class="tira"><a class="ouvir" target="_blank" rel="noopener"></a></p>
+  </div>
+  <button type="button" class="legenda tira"></button>
+</section>
+
+<div id="cantos">
+  <p class="credito tira"><span data-t="inspirado"></span> <a href="https://henryheffernan.com/" target="_blank" rel="noopener">henryheffernan.com</a></p>
+  <div class="chaves">
+    <a class="pula tira" href="#projetos" data-t="pula"></a>
+    <button type="button" class="camera" aria-pressed="false" data-a="camera"><svg viewBox="0 0 13 9"><path d="M3 0h4v1h5v8H0V1h3zM5 3v1H4v2h1v1h2V6h1V4H7V3zM10 2v1h1V2z" fill-rule="evenodd"/></svg></button>
+    <button type="button" class="som" aria-pressed="true" data-a="som"><svg viewBox="0 0 13 9"><path d="M0 3h2V2h1V1h1V0h1v9H4V8H3V7H2V6H0z"/><path class="sim" d="M7 3h1v3H7zM9 1h1v1h1v5h-1v1H9V7h1V2H9z"/><path class="nao" d="M7 2h1v1h1v1h1V3h1V2h1v1h-1v1h-1v1h1v1h1v1h-1V6h-1V5H9v1H8v1H7V6h1V5h1V4H8V3H7z"/></svg></button>
+  </div>
+</div>
+
+<div id="vidro">
+<main>
+  <section id="inicio" class="tela">
+    <div class="orbes"></div>
+    <div class="menu">
+      <h1 class="titulo" data-t="titulo"></h1>
+      <p class="sub" data-t="oficio"></p>
+      <nav data-a="menu">
+        <a class="op" href="#projetos" data-t="projetos"></a>
+        <a class="op" href="#visual" data-t="visual"></a>
+        <a class="op" href="#sobre" data-t="sobre"></a>
+        <a class="op" href="#contato" data-t="contato"></a>
+      </nav>
+    </div>
+  </section>
+
+  <section id="projetos" class="tela" data-a="projetos">
+    <header><h2>Memory Card/1</h2><p data-t="quantos"></p></header>
+    <div class="atual" aria-hidden="true"><p class="titulo"></p><p class="tipo"></p></div>
+    <ul class="grade">{{grade}}</ul>
+  </section>
+
+  {{projetos}}
+
+  <section id="visual" class="tela" data-a="visual">
+    <div class="palco"></div>
+    <div class="menu">
+      <h2 class="titulo" data-t="visual"></h2>
+      <div class="lista" role="tablist" data-a="pecas" aria-orientation="vertical">{{pecas}}</div>
+      {{fichas}}
+    </div>
+  </section>
+
+  <section id="sobre" class="tela" data-a="sobre">
+    <p class="data" aria-hidden="true"></p><p class="hora" aria-hidden="true"></p>
+    <div class="relogio" aria-hidden="true">{{cubos}}</div>
+    <div class="menu">
+      <h2 class="titulo" data-t="sobre"></h2>
+      <div class="lista" role="tablist" data-a="assuntos" aria-orientation="vertical">{{lista}}</div>
+      {{assuntos}}
+    </div>
+  </section>
+
+  <section id="contato" class="tela" data-a="contato">
+    <div class="orbes"></div>
+    <div class="menu">
+      <h2 class="titulo" data-t="contato"></h2>
+      <p class="sub" data-t="procuro"></p>
+      <div class="linhas">{{contato}}</div>
+    </div>
+  </section>
+</main>
+
+<footer id="rodape">
+  <button type="button" class="volta"><kbd>Esc</kbd> <span class="para"></span></button>
+  <button type="button" class="outra" data-t="outra"></button>
+  <p class="dica"></p>
+</footer>
+</div>
+
+<script type="application/json" id="midia">{{midia}}</script>
+<script>{{script}}</script>
+</body>
+</html>

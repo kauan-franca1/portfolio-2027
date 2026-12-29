@@ -1,0 +1,3 @@
+node_modules/
+# a versão num arquivo só sai do mesmo build e não precisa ir para o site
+kauan-franca.html

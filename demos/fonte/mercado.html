@@ -1,0 +1,61 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="robots" content="noindex"><style>*{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden;user-select:none;-webkit-user-select:none}:root{--bg:#0e0e0e;--fg:#ece8e0;--accent:#e5483c;--line:#35322e;--muted:#a39d92}body{background:var(--bg);padding:14px 14px 0}#market{display:block;width:100%;cursor:crosshair;touch-action:pan-y}.cap{display:flex;justify-content:space-between;gap:12px;margin-top:10px;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;color:var(--muted)}#mkRead{color:var(--fg);text-align:right}</style><body>
+<canvas id="market"></canvas><div class="cap"><span id="diz"></span><span id="mkRead"></span></div>
+<script>
+var en=location.hash=='#en'||window.IDIOMA=='en';document.getElementById('diz').textContent=en?'simulated prices':'preços simulados';
+/* ---------- destaque: gráfico de mercado em pixel (simulação) ---------- */
+(function(){
+  var cv=document.getElementById('market'), ctx=cv.getContext('2d'), out=document.getElementById('mkRead');
+  var reduce=matchMedia('(prefers-reduced-motion:reduce)').matches, cell=4, data=[], W,H,d,N,rows,prog=reduce?1:0,vis=false,hover=-1,last=0;
+  function css(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()}
+  var v=100;
+  function next(){var r=(Math.random()-.5)*1.4;if(Math.random()<.035)r+=(Math.random()<.5?-1:1)*(3.5+Math.random()*3);v=Math.max(55,v*(1+r/100));return v}
+  function size(){
+    d=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=Math.max(80,innerHeight-(cv.getBoundingClientRect().top)-46);
+    cv.style.height=H+'px';cv.width=W*d;cv.height=H*d;N=Math.floor(W/cell);rows=Math.floor(H/cell);
+    while(data.length<N)data.push(next());if(data.length>N)data=data.slice(-N);
+  }
+  function stats(){
+    var r=[],i,m=0,s=0;for(i=1;i<data.length;i++)r.push(data[i]/data[i-1]-1);
+    r.forEach(function(x){m+=x});m/=r.length;r.forEach(function(x){s+=(x-m)*(x-m)});s=Math.sqrt(s/r.length)||1;
+    return {r:r,m:m,s:s};
+  }
+  function draw(){
+    var ink=css('--fg'), red=css('--accent'), line=css('--line'), st=stats();
+    ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,W,H);
+    var lo=Math.min.apply(null,data), hi=Math.max.apply(null,data), pad=(hi-lo||1)*.12, i, y, py=null, n=Math.floor(N*prog);
+    ctx.fillStyle=line;
+    for(var g=1;g<4;g++){y=Math.round(rows*g/4);for(i=0;i<N;i+=3)ctx.fillRect(i*cell,y*cell,cell-1,1)}
+    function Y(val){return Math.round((1-(val-lo+pad)/(hi-lo+2*pad))*(rows-1))}
+    for(i=0;i<n;i++){
+      y=Y(data[i]);var a=py===null?y:py;
+      ctx.fillStyle=ink;
+      for(var yy=Math.min(a,y);yy<=Math.max(a,y);yy++)ctx.fillRect(i*cell,yy*cell,cell-1,cell-1);
+      var z=i>0?Math.abs((st.r[i-1]-st.m)/st.s):0;
+      if(z>2.2){
+        ctx.fillStyle=red;
+        for(yy=y+2;yy<rows;yy+=2)ctx.fillRect(i*cell,yy*cell,cell-1,cell-1);
+        ctx.fillRect((i-1)*cell,(y-1)*cell,cell*3-1,cell*3-1);
+      }
+      py=y;
+    }
+    if(hover>=0&&hover<n){
+      ctx.fillStyle=ink;for(y=0;y<rows;y+=2)ctx.fillRect(hover*cell+1,y*cell,1,cell-1);
+      var ch=hover>0?(data[hover]/data[hover-1]-1)*100:0, zz=hover>0?Math.abs((st.r[hover-1]-st.m)/st.s):0;
+      out.textContent='Δ '+(ch>=0?'+':'')+ch.toFixed(2)+'%'+(zz>2.2?(en?' · outlier (|z| ':' · anomalia (|z| ')+zz.toFixed(1)+')':'');
+    }else out.textContent='';
+  }
+  function frame(ms){
+    var dt=Math.min(.05,((ms-last)/1000)||0);last=ms;
+    if(vis&&prog<1){prog=Math.min(1,prog+dt/1.6);draw()}
+    requestAnimationFrame(frame);
+  }
+  cv.addEventListener('pointermove',function(e){var r=cv.getBoundingClientRect();hover=Math.floor((e.clientX-r.left)/cell);draw()});
+  cv.addEventListener('pointerleave',function(){hover=-1;draw()});
+  setInterval(function(){if(!vis||reduce||prog<1)return;data.push(next());data.shift();if(hover>=0)hover=Math.max(0,hover-1);draw()},1100);
+  new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+  addEventListener('resize',function(){size();draw()});
+  new IntersectionObserver(function(e){vis=e[0].isIntersecting}).observe(cv);
+  size();draw();requestAnimationFrame(frame);
+})();
+</script>
+</body></html>

@@ -1,0 +1,10 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="robots" content="noindex"><style>*{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden;user-select:none;-webkit-user-select:none}body{background:#211827;display:flex;flex-direction:column}#pagina{flex:1;min-height:0;position:relative;cursor:pointer;border:0;background:none;padding:0}#pagina img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%;opacity:0;transition:opacity .2s}#pagina img.on{opacity:1}#tiras{display:flex;gap:2.4%;padding:3% 0 3%;height:21%;justify-content:center}#tiras button{border:0;padding:0;background:none;cursor:pointer;height:100%;aspect-ratio:16/9;opacity:.45}#tiras button.on{opacity:1}#tiras img{width:100%;height:100%;display:block}:focus-visible{outline:2px solid #ffbc20;outline-offset:2px}</style><body>
+<button id="pagina"></button><div id="tiras"></div>
+<script>
+var P=['{{guia-a.webp}}','{{guia-b.webp}}','{{guia-c.webp}}','{{guia-d.webp}}'],N=location.hash=='#en'||window.IDIOMA=='en'?['Cover','Colours','The wolf','Flyers']:['Capa','Cores','O lobo','Flyers'],a=0;
+var g=document.getElementById('pagina'),t=document.getElementById('tiras');
+P.forEach(function(u,i){var m=new Image;m.src=u;m.alt=N[i];g.append(m);var b=document.createElement('button'),n=new Image;n.src=u;n.alt=N[i];b.append(n);b.onclick=function(){vai(i)};t.append(b)});
+function vai(i){a=(i+P.length)%P.length;[].forEach.call(g.children,function(m,j){m.className=j==a?'on':'';m.setAttribute('aria-hidden',j!=a)});[].forEach.call(t.children,function(b,j){b.className=j==a?'on':''})}
+g.onclick=function(){vai(a+1)};addEventListener('keydown',function(e){if(e.key=='ArrowRight')vai(a+1);if(e.key=='ArrowLeft')vai(a-1)});vai(0);
+</script>
+</body></html>

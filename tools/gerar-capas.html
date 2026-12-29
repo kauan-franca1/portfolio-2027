@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Gerar capas</title>
+<!--
+  Desenha a folha de cada capa de jogo (verso, lombada e frente) e grava em assets/capas, em português e em inglês.
+  Rode `npm run dev`, abra http://localhost:8770/tools/gerar-capas.html e chame salvar() no console.
+  Com ?ver=nicho,rios aparecem só essas; com &l=1, em inglês.
+-->
+<style>
+@font-face{font-family:Archivo;src:url(../node_modules/@fontsource-variable/archivo/files/archivo-latin-standard-normal.woff2);font-weight:100 900;font-stretch:62% 125%}
+@font-face{font-family:Courier Prime;src:url(../node_modules/@fontsource/courier-prime/files/courier-prime-latin-700-normal.woff2);font-weight:700}
+body{margin:0;background:#77767a;font:13px sans-serif;display:flex;flex-wrap:wrap;gap:12px;padding:12px}canvas{display:block}
+</style>
+</head>
+<body>
+<script type="module">
+import { folha, L, A, LOMBO, E } from './capas.js';
+import { PROJETOS } from '../src/projetos.js';
+const im = u => new Promise((ok, no) => { const i = new Image; i.onload = () => ok(i); i.onerror = () => no(new Error('não abriu ' + u)); i.src = u }), js = u => fetch(u).then(r => r.json());
+const q = new URLSearchParams(location.search), so = q.get('ver')?.split(','), modo = q.get('modo') || 'frente';
+await Promise.all(['900 40px Archivo', '800 40px Archivo', '500 40px Archivo', '700 40px "Courier Prime"'].map(f => document.fonts.load(f, 'aÇ')));
+const d = { codigos: (await js('../dados/nicho.json')).nos.map(n => n[0]), arvores: await js('../dados/floresta.json') };
+const lista = { pelo: 'arte/lobo-em-pe-pelo.webp', tinta: 'arte/lobo-em-pe-tinta.webp', logo: 'arte/logo-creme.png', olhos: 'arte/eyes.webp', lobo: 'arte/wolf.webp', letreiro: 'arte/wordmark.webp', 'tela-nicho': 'arte/tela-nicho.jpg', 'tela-rios': 'arte/tela-rios.jpg', 'tela-dce': 'arte/tela-dce.jpg', 'tela-boca': 'arte/tela-boca.jpg' };
+await Promise.all(Object.entries(lista).map(async ([k, u]) => { try { d[k] = await im(u) } catch (e) { console.warn(e.message) } }));
+const LG = L * 2 + LOMBO, menor = (c, w, h, sx = 0, sw = c.width) => { const o = document.createElement('canvas'); o.width = w; o.height = h; const x = o.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(c, sx, 0, sw, c.height, 0, 0, w, h); return o };
+if (modo != 'nada') for (const p of PROJETOS) if (!so || so.includes(p.capa)) { try { const c = folha(p, +(q.get('l') || 0), d); document.body.append(modo == 'frente' ? menor(c, L, A, (L + LOMBO) * E, L * E) : menor(c, LG, A)) } catch (e) { console.error(p.capa, e) } }
+window.salvar = async (qual = .84) => { const o = {}; for (const p of PROJETOS) for (const l of [0, 1]) { const b = await new Promise(r => menor(folha(p, l, d), LG, A).toBlob(r, 'image/webp', qual)); const n = `${p.capa}-${['pt', 'en'][l]}.webp`; o[n] = +await (await fetch('/salvar/capas/' + n, { method: 'POST', body: b })).text() } return o };
+document.title = 'pronto';
+</script>
+</body>
+</html>

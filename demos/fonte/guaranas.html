@@ -1,0 +1,76 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="robots" content="noindex"><style>*{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden;user-select:none;-webkit-user-select:none}.voto{position:relative;height:100%;background:url({{olhos.webp}}) 0 0/560px auto repeat;overflow:hidden;cursor:pointer}@media(max-width:619px){.voto{background-size:420px auto}}.voto canvas.olhos{position:absolute;inset:0;width:100%;height:100%;display:block}</style><body>
+<div class="voto"></div>
+<script>
+// ---------- olhos de guaraná que piscam ----------
+(function(){
+  const voto=document.querySelector('.voto');if(!voto)return;
+  const reduz=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const url=(getComputedStyle(voto).backgroundImage.match(/url\("?(.*?)"?\)/)||[])[1];if(!url||reduz)return;
+  const cv=document.createElement('canvas');cv.className='olhos';cv.setAttribute('aria-hidden','true');voto.prepend(cv);
+  const x=cv.getContext('2d',{willReadFrequently:true});
+  const TILE=innerWidth<620?420:560; // mesma largura da estampa no CSS
+  let img=new Image(), orig=null, quadro=null, olhos=[], tampa=[140,0,40], W=0, H=0, vivo=false;
+
+  function montar(){
+    const dpr=Math.min(devicePixelRatio||1,1.5);
+    W=Math.round(voto.clientWidth*dpr);H=Math.round(voto.clientHeight*dpr);if(!W||!H)return;
+    cv.width=W;cv.height=H;
+    const tw=TILE*dpr, th=tw*img.height/img.width;
+    for(let y=0;y<H;y+=th)for(let xx=0;xx<W;xx+=tw)x.drawImage(img,xx,y,tw,th);
+    quadro=x.getImageData(0,0,W,H);orig=new Uint8ClampedArray(quadro.data);
+    // cor da pálpebra = vermelho médio da estampa
+    const d=orig;let sr=0,sg=0,sb=0,n=0;
+    const verm=i=>d[i]>100&&d[i+1]<70&&d[i+2]<90;
+    for(let i=0;i<d.length;i+=40)if(verm(i)){sr+=d[i];sg+=d[i+1];sb+=d[i+2];n++}
+    if(n)tampa=[sr/n|0,sg/n|0,sb/n|0];
+    // componentes não vermelhos; olho = componente com pupila escura
+    const vis=new Uint8Array(W*H);olhos=[];const pilha=[];
+    for(let s=0;s<W*H;s++){if(vis[s]||verm(s*4))continue;
+      const pix=[];let esc=0,mx=0,my=0;pilha.push(s);vis[s]=1;
+      while(pilha.length){const q=pilha.pop();pix.push(q);const k=q*4;if(d[k]+d[k+1]+d[k+2]<150)esc++;const qx=q%W,qy=(q/W)|0;mx+=qx;my+=qy;
+        if(qx>0){const r=q-1;if(!vis[r]&&!verm(r*4)){vis[r]=1;pilha.push(r)}}
+        if(qx<W-1){const r=q+1;if(!vis[r]&&!verm(r*4)){vis[r]=1;pilha.push(r)}}
+        if(qy>0){const r=q-W;if(!vis[r]&&!verm(r*4)){vis[r]=1;pilha.push(r)}}
+        if(qy<H-1){const r=q+W;if(!vis[r]&&!verm(r*4)){vis[r]=1;pilha.push(r)}}}
+      if(pix.length<120*dpr*dpr||esc<pix.length*.12)continue;
+      const cx=mx/pix.length, cy=my/pix.length;let a=0,b=0,c=0;
+      for(const q of pix){const dx=q%W-cx,dy=((q/W)|0)-cy;a+=dx*dx;b+=dy*dy;c+=dx*dy}
+      a/=pix.length;b/=pix.length;c/=pix.length;
+      const ang=.5*Math.atan2(2*c,a-b); // eixo maior
+      const nx=-Math.sin(ang), ny=Math.cos(ang); // eixo menor (direção da pálpebra)
+      let meia=0;const dist=new Float32Array(pix.length);
+      pix.forEach((q,i)=>{const v=(q%W-cx)*nx+(((q/W)|0)-cy)*ny;dist[i]=v;meia=Math.max(meia,Math.abs(v))});
+      for(let i=0;i<dist.length;i++)dist[i]=Math.abs(dist[i])/(meia||1);
+      olhos.push({pix:Int32Array.from(pix),dist,cx,prox:performance.now()+800+Math.random()*6000,ini:0,p:0});
+    }
+  }
+  const DUR=260;
+  const curva=t=>t<.38?t/.38:t<.55?1:1-(t-.55)/.45;   // fecha rápido, segura, abre
+  function pinta(o,p){
+    const d=quadro.data,lim=1-p;
+    for(let i=0;i<o.pix.length;i++){const k=o.pix[i]*4;
+      if(p>.82&&o.dist[i]<.09){d[k]=26;d[k+1]=10;d[k+2]=6}   // risco do olho fechado
+      else if(o.dist[i]>=lim&&p>0){d[k]=tampa[0];d[k+1]=tampa[1];d[k+2]=tampa[2]}
+      else{d[k]=orig[k];d[k+1]=orig[k+1];d[k+2]=orig[k+2]}}
+  }
+  function loop(now){
+    if(!vivo)return;let mudou=false;
+    for(const o of olhos){
+      if(!o.ini&&now>=o.prox)o.ini=now;
+      if(o.ini){const t=(now-o.ini)/DUR;const p=t>=1?0:curva(t);
+        if(p!==o.p){pinta(o,p);o.p=p;mudou=true}
+        if(t>=1){o.ini=0;o.prox=now+2500+Math.random()*7000;if(Math.random()<.18)o.prox=now+180}} // às vezes pisca duas vezes
+    }
+    if(mudou)x.putImageData(quadro,0,0);
+    requestAnimationFrame(loop);
+  }
+  // clique na estampa: todos piscam em onda, da esquerda para a direita
+  voto.addEventListener('click',e=>{if(e.target.closest('.bloco,.como-votar'))return;const now=performance.now();
+    for(const o of olhos){o.ini=0;o.prox=now+o.cx/W*450}});
+  new IntersectionObserver(es=>{const v=es[0].isIntersecting;if(v&&!vivo){vivo=true;requestAnimationFrame(loop)}else if(!v)vivo=false},{threshold:.05}).observe(voto);
+  let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(montar,200)});
+  addEventListener('hashchange',()=>setTimeout(()=>{if(voto.clientWidth&&Math.round(voto.clientWidth*Math.min(devicePixelRatio||1,1.5))!==W)montar()},40));
+  img.onload=montar;img.src=url;
+})();
+</script>
+</body></html>
