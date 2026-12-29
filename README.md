@@ -21,9 +21,9 @@ As capas são desenhadas por código em `tools/capas.js`: verso, lombada e frent
 
 ## Os discos da caixa
 
-A caixa mostra os mais ouvidos da semana ou do mês, escolhidos por um botão. A lista fica em `discos.json`. Toda segunda de manhã o GitHub roda `tools/discos.mjs`, que lê a API do Last.fm, procura as capas e publica a lista nova (`.github/workflows/discos.yml`). Terça e quarta ele só tenta de novo se a segunda falhou.
+A caixa mostra os mais ouvidos da semana ou do mês, escolhidos por um botão. A lista fica em `discos.json`. Toda segunda de manhã o GitHub roda `tools/discos.mjs`, que lê o ListenBrainz (ele recebe o que toca no Last.fm), procura as capas e publica a lista nova (`.github/workflows/discos.yml`). Terça e quarta ele só tenta de novo se a segunda falhou.
 
-Para funcionar, o repositório precisa de um segredo chamado `LASTFM_KEY` com uma chave da API do Last.fm. Sem ele, a lista fica como está. Para atualizar na hora: aba Actions, Discos da semana, Run workflow.
+Se a leitura falhar, a lista fica como está. Para atualizar na hora: aba Actions, Discos da semana, Run workflow.
 
 ## Mudar uma peça da pasta Visual
 

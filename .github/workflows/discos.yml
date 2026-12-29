@@ -1,5 +1,4 @@
 # Refaz a lista de discos toda segunda de manhã. Terça e quarta só tentam de novo se a segunda falhou.
-# Precisa do segredo LASTFM_KEY: Settings > Secrets and variables > Actions.
 name: Discos da semana
 on:
   schedule:
@@ -16,8 +15,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Ler os mais ouvidos
-        env:
-          LASTFM_KEY: ${{ secrets.LASTFM_KEY }}
         run: node tools/discos.mjs ${{ github.event_name == 'workflow_dispatch' && '--ja' || '' }}
       - name: Publicar se mudou
         env:
