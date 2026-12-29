@@ -263,7 +263,7 @@ export function criarTV(canvas, itens, ancora, { parado = false, medida }) { // 
 
   /* ── tamanho ── */
   let teto = 2, dpr = 1, exato = null, caixa = { x: 0, y: 0, w: 2, h: 2 }; // exato: os pixels de verdade do canvas, quando o navegador informa. caixa: onde a imagem fica na página
-  const vidro = new WebGLRenderTarget(4, 4, { depthBuffer: false, generateMipmaps: true, minFilter: LinearMipmapLinearFilter }); // a imagem pronta, quando ela vai para a TV do quarto
+  const vidro = new WebGLRenderTarget(4, 4, { depthBuffer: false, generateMipmaps: true, minFilter: LinearMipmapLinearFilter }); let vidroNovo = true; // a imagem pronta, quando ela vai para a TV do quarto
   function tamanho() {
     const nativo = devicePixelRatio || 1; caixa = medida(); H = caixa.h; dpr = Math.min(nativo, teto);
     const passo = Math.max(2, Math.round(H * dpr / 470)); // pixels por linha da TV
@@ -271,7 +271,7 @@ export function criarTV(canvas, itens, ancora, { parado = false, medida }) { // 
     let cw = Math.round(innerWidth * dpr), ch = Math.round(innerHeight * dpr); if (dpr == nativo && exato && Math.abs(exato[0] - cw) < 3 && Math.abs(exato[1] - ch) < 3) [cw, ch] = exato;
     R.setPixelRatio(1); R.setSize(cw, ch, false);
     const cheia = caixa.w >= innerWidth && caixa.h >= innerHeight, w = cheia ? cw : Math.round(caixa.w * dpr), h = cheia ? ch : Math.round(caixa.h * dpr); W = cheia ? caixa.w : w / dpr; H = cheia ? caixa.h : h / dpr; S = H / VH;
-    const X0 = Math.round(caixa.x * dpr), Y0 = Math.round(caixa.y * dpr); caixa = medida({ x: X0 / dpr, y: Y0 / dpr, w: W, h: H }); vidro.setSize(w, h); sala?.tamanho(cw, ch, [X0, ch - Y0 - h, w, h], dpr);
+    const X0 = Math.round(caixa.x * dpr), Y0 = Math.round(caixa.y * dpr); caixa = medida({ x: X0 / dpr, y: Y0 / dpr, w: W, h: H }); vidro.setSize(w, h); vidroNovo = true; sala?.tamanho(cw, ch, [X0, ch - Y0 - h, w, h], dpr);
     const linhas = h / passo, pe = h > w, al = Math.round(Math.min(h, pe ? Math.max(480, 420 * h / w) : limita(h * .74, 480, 800))), la = Math.round(w / h * al); // o 3D tem ao menos 480 linhas, como num console, e no celular em pé 420 colunas
     ponto = pe ? Math.max(1, Math.round(w / 380)) : passo; g.tamanho(Math.ceil(w / (LC * ponto)), Math.ceil(h / (LA * ponto))); abertura.tamanho(); letras.setSize(g.C * LC, g.R * LA);
     tGrade?.dispose(); tGrade = dados(g.d, g.C, g.R, RGBAFormat); k.grade.value = tGrade; k.esc.value.set(LC * ponto / w, LA * ponto / h); q.malha.value.set(w / (g.C * LC * ponto), h / (g.R * LA * ponto));
@@ -336,7 +336,7 @@ export function criarTV(canvas, itens, ancora, { parado = false, medida }) { // 
     if (sujo && !trocando) { sujo = false; texto.desenha(raizes); tTex.needsUpdate = true }
     q.txt.value = X.o; q.liga.value = Tv.liga; q.vPalco.value = Tv.palco; q.vOsd.value = Tv.osd; q.grao.value = parado ? 0 : Math.floor(T * 24) % 97 * 13.7; k.vira.value = J.onda; k.tempo.value = T % 60;
     const quarto = sala?.visivel, pinta = !quarto || sala.encostada || sala.andando || manual || (par = !par); // vista do sofá, a TV se redesenha um quadro sim, outro não
-    if (pinta) { R.setRenderTarget(rt); R.clear(); R.render(mundo, cam) } if (quarto) vidro.texture.generateMipmaps = !sala.encostada; // de perto cada ponto da imagem cai num ponto da tela
+    if (pinta) { R.setRenderTarget(rt); R.clear(); R.render(mundo, cam) } if (quarto) { vidro.texture.generateMipmaps = !sala.encostada || vidroNovo; if (pinta) vidroNovo = false } // de perto cada ponto da imagem cai num ponto da tela e as versões menores não servem, mas sem elas uma imagem recém-criada fica preta
     if (pinta) for (const [m, alvo] of [[mLetras, letras], [mHalo, halo], [mTubo, quarto ? vidro : null]]) { quadroTela.material = m; R.setRenderTarget(alvo); R.render(passe, cam) }
     if (sala) { sala.passo(dt, T); if (quarto) sala.desenha(R, vidro.texture, halo.texture, limita(Tv.liga * 1.6 - .3), q.grao.value) }
   }
