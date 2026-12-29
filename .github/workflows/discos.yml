@@ -1,0 +1,31 @@
+# Refaz a lista de discos toda segunda de manhã. Terça e quarta só tentam de novo se a segunda falhou.
+# Precisa do segredo LASTFM_KEY: Settings > Secrets and variables > Actions.
+name: Discos da semana
+on:
+  schedule:
+    - cron: '17 9 * * 1-3'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency: discos
+jobs:
+  discos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Ler os mais ouvidos
+        env:
+          LASTFM_KEY: ${{ secrets.LASTFM_KEY }}
+        run: node tools/discos.mjs ${{ github.event_name == 'workflow_dispatch' && '--ja' || '' }}
+      - name: Publicar se mudou
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- discos.json; then echo "Nada mudou"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Discos da semana" -- discos.json
+          git push
+          gh api -X POST "repos/${{ github.repository }}/pages/builds"

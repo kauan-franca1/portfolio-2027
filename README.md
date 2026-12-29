@@ -19,9 +19,11 @@ Para ver as mudanças enquanto edita, rode `npm run dev` e abra http://localhost
 
 As capas são desenhadas por código em `tools/capas.js`: verso, lombada e frente, em português e em inglês. Com `npm run dev` rodando, abra http://localhost:8770/tools/gerar-capas.html?ver=nicho para ver uma (`&l=1` mostra em inglês, `&modo=folha` mostra a caixa aberta), e chame `salvar()` no console para gravar todas em `assets/capas/`.
 
-## Mudar os discos da caixa
+## Os discos da caixa
 
-Os discos ficam em `DISCOS`, no fim de `src/projetos.js`. O site tenta ler os mais ouvidos do mês ou da semana (no Last.fm, se houver uma chave de API, ou no ListenBrainz). Se nenhum responder, mostra a semana anotada ali, com a data. As capas vêm do Cover Art Archive na hora da visita.
+A caixa mostra os mais ouvidos da semana ou do mês, escolhidos por um botão. A lista fica em `discos.json`. Toda segunda de manhã o GitHub roda `tools/discos.mjs`, que lê a API do Last.fm, procura as capas e publica a lista nova (`.github/workflows/discos.yml`). Terça e quarta ele só tenta de novo se a segunda falhou.
+
+Para funcionar, o repositório precisa de um segredo chamado `LASTFM_KEY` com uma chave da API do Last.fm. Sem ele, a lista fica como está. Para atualizar na hora: aba Actions, Discos da semana, Run workflow.
 
 ## Mudar uma peça da pasta Visual
 

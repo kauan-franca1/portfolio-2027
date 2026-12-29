@@ -5,7 +5,7 @@
     #inicio    a TV de perto, no menu. Também #projetos, #<projeto>, #<projeto>/detalhes, #visual/<peça>, #sobre e #contato
   Mouse, teclado e toque só mudam o endereço ou a opção escolhida; quem desenha é a TV (tv.js) e o quarto (sala.js).
 */
-import { PROJETOS, PASTA, TEXTOS, FRASES, DISCOS, em } from './projetos.js';
+import { PROJETOS, PASTA, TEXTOS, FRASES, em } from './projetos.js';
 import { criarTV } from './tv.js';
 import { abreQuarto } from './quarto.js';
 import { criarSala } from './sala.js';
@@ -156,12 +156,16 @@ function livre(v) { if (!sala || agora.tela != 'quarto') return; quarto.classLis
 
 /* ── discos ── */
 function escreveVinis() {
-  $('.discos h2').textContent = vinis.periodo ? t(vinis.periodo) : em(DISCOS.anotado.quando, L); $('.discos .ouvir').textContent = t('ouvir');
+  $('.discos h2').textContent = `${t('maisOuvidos')}, ${em(vinis.quando, L)}`; $$('.periodos button').forEach(b => { b.setAttribute('aria-pressed', b.dataset.periodo == vinis.periodo); b.hidden = !vinis.tem(b.dataset.periodo) }); $('.discos .ouvir').textContent = t('ouvir');
   $('.discos ol').replaceChildren(...vinis.itens.map((d, i) => { const li = document.createElement('li'), b = document.createElement('button'); b.type = 'button'; b.append(...[i + 1, d.nome, d.artista, sala?.tocando == i ? t('noPrato') : d.vezes ? `${d.vezes} ${t('vezes')}` : ''].map(s => Object.assign(document.createElement('span'), { textContent: s }))); li.append(b); return li }));
   if (sala) escolheDisco(sala.disco);
 }
 function escolheDisco(i, comFoco) {
   const l = $$('.discos li button'); i = Math.max(0, Math.min(l.length - 1, i)); if (i != Math.round(sala.disco)) som.toca('disco'); sala.escolheDisco(i); l.forEach((b, j) => b.classList.toggle('on', i == j)); $('.discos .ouvir').href = vinis.itens[i].link; if (comFoco) foca(l[i], false); else l[i]?.scrollIntoView?.({ block: 'nearest' });
+}
+function trocaPeriodo(p) { // semana ou mês: se o disco do prato também está na outra lista, continua tocando; senão entra o primeiro
+  if (p == vinis.periodo) return; const j = sala.tocando, link = vinis.itens[j]?.link; som.toca('clique', .5); vinis.troca(p); sala.discos(vinis.folha, vinis.itens.length); sala.escolheDisco(0);
+  const k = vinis.itens.findIndex(d => d.link == link); sala.paraDeTocar(); sala.poeParaTocar(Math.max(0, k), true); if (j < 0) sala.paraDeTocar(); if (k < 0) som.vitrola(false); escreveVinis(); etiquetas();
 }
 function poeDisco(i) { if (sala.tocando == i) return; som.vitrola(false); sala.poeParaTocar(i); som.toca('clique', .5); escreveVinis(); etiquetas(); if (agora.id == 'vinis') foca($$('.discos li button')[i], false) }
 
@@ -174,6 +178,7 @@ document.addEventListener('click', e => {
   if (b == chaveSom) { chaveSom.setAttribute('aria-pressed', som.alterna()); return som.toca('clique', .6) }
   if (b == chaveCamera) { som.toca('clique', .5); return livre(!quarto.classList.contains('gira')) }
   if (b?.dataset.coisa) return usa(b.dataset.coisa);
+  if (b?.dataset.periodo) return trocaPeriodo(b.dataset.periodo);
   const d = $$('.discos li button').indexOf(b); if (d >= 0) { escolheDisco(d); return poeDisco(d) }
   if (b == legenda) return fase == 'longe' ? chega() : quarto.classList.contains('gira') ? livre(false) : usa('tv');
   aponta(acha(e.target)); if (e.target.closest('.volta')) volta(); if (e.target.closest('.outra')) fala(1 - L, true);

@@ -221,7 +221,7 @@ export const TEXTOS = {
   lEntra: ['Clique em qualquer lugar para entrar', 'Click anywhere to come in'], lEntraToque: ['Toque para entrar', 'Tap to come in'],
   lTV: ['Clique na TV. O resto do quarto também responde', 'Click the TV. The rest of the room answers too'], lTVToque: ['Toque na TV ou arraste para olhar', 'Tap the TV, or drag to look around'],
   lCamera: ['Arraste para olhar em volta, role para chegar perto', 'Drag to look around, scroll to get closer'], lCameraToque: ['Arraste para olhar em volta', 'Drag to look around'],
-  mes: ['Mais ouvidos deste mês', 'Most played this month'], mesPassado: ['Mais ouvidos do mês passado', 'Most played last month'], semana: ['Mais ouvidos desta semana', 'Most played this week'], ouvir: ['Abrir no Last.fm', 'Open on Last.fm'], vezes: ['vezes', 'plays'],
+  maisOuvidos: ['Mais ouvidos', 'Most played'], semana: ['Semana', 'Week'], mes: ['Mês', 'Month'], periodos: ['Período', 'Period'], ouvir: ['Abrir no Last.fm', 'Open on Last.fm'], vezes: ['vezes', 'plays'],
   noPrato: ['No prato', 'On the platter'], poeDisco: ['Pôr um disco', 'Play a record'], acende: ['Acender a luz', 'Turn the light on'], apaga: ['Apagar a luz', 'Turn the light off'],
 };
 
@@ -236,19 +236,8 @@ export const COISAS = [
   ['caixote', 'vinis', ['Ver os discos', 'Browse the records']], ['vitrola', '', ['Vitrola', 'Turntable']], ['luminaria', '', TEXTOS.apaga], ['sino', '', ['Tocar o sino', 'Ring the bell']], ['gato', '', ['Fazer carinho', 'Pet the cat']], ['planta', '', ['Pé de guaraná', 'Guaraná plant']],
 ];
 
-/* A caixa de discos: quem ouve, no máximo quantos discos, e a última semana anotada, para quando o mês não puder ser lido. Ver src/vinis.js. */
-export const DISCOS = {
-  usuario: 'frxncx', quantos: 9,
-  chave: '', // chave da API do Last.fm, se um dia houver uma
-  // a semana anotada à mão do relatório público do Last.fm: [disco, artista, vezes, endereço no Last.fm, id da capa no MusicBrainz]
-  anotado: {
-    quando: ['Mais ouvidos da semana, 18 a 24 de dezembro', 'Most played in the week of 18 to 24 December'],
-    lista: [
-      ['Handycam', 'Sophia Chablau', 15, 'Sophia+Chablau/Handycam', '29e16558-e9f1-423b-a9a6-e1825f5ffbdc'], ['Ram', 'Paul McCartney', 13, 'Paul+McCartney/Ram', '434d4068-8404-359a-9585-3376d3d1680d'],
-      ['Three Imaginary Boys', 'The Cure', 8, 'The+Cure/Three+Imaginary+Boys', '76dc56cc-0f0f-31df-90cc-4522ca211a0d'], ['Ö', 'Fcukers', 7, 'Fcukers/%C3%96', '2a639b6c-bdea-42d6-b2c4-195f38b9dc55'], ['NITROUS', 'Don Toliver', 6, 'Don+Toliver/NITROUS', 'bcfd3ea2-b5ee-44a5-893d-0b47793d2d9b'],
-    ],
-  },
-};
+/* A caixa de discos: de quem e no máximo quantos. A lista fica em discos.json e se refaz sozinha toda semana. Ver tools/discos.mjs. */
+export const DISCOS = { usuario: 'frxncx', quantos: 9 };
 
 /* Endereço publicado, usado no cartão que aparece quando o link é compartilhado. */
 export const SITE = 'https://kauan-franca1.github.io/portfolio-2027/';
@@ -259,4 +248,4 @@ export const em = (v, l) => Array.isArray(v) ? v[l] : v; // l: 0 português, 1 i
 export const FRASES = [];
 (function anda(v) {
   if (Array.isArray(v) && v.length == 2 && v.every(s => typeof s == 'string')) FRASES.push(v); else if (v && typeof v == 'object') Object.values(v).forEach(anda);
-})([PROJETOS, PASTA, SOBRE, CONTATO, TEXTOS, BOOT, COISAS, DISCOS.anotado.quando]);
+})([PROJETOS, PASTA, SOBRE, CONTATO, TEXTOS, BOOT, COISAS]);

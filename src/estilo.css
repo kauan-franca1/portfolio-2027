@@ -302,6 +302,9 @@ html:not(.js) .op{color:var(--azul);margin-left:0;padding-left:0}
 .discos{position:absolute;left:calc(var(--p)*12 + env(safe-area-inset-left,0px));top:50%;transform:translateY(-50%);width:min(43vw,calc(var(--p)*260));visibility:hidden}
 [data-vista=discos] .discos{visibility:visible;animation:surge .4s .5s both}
 .discos h2{margin-bottom:calc(var(--p)*4)}
+.periodos{display:flex;gap:calc(var(--p)*3);margin-bottom:calc(var(--p)*4)}
+.periodos button{padding:calc(var(--p)*3) calc(var(--p)*7);color:#a39c8a}
+.periodos button[aria-pressed=true]{color:var(--creme);background:#a01024}
 .discos ol{margin:0;padding:calc(var(--p)*4) 0;list-style:none;background:#000}
 .discos li button{display:grid;grid-template-columns:calc(var(--p)*14) 1fr auto;gap:0 calc(var(--p)*4);width:100%;padding:calc(var(--p)*2) calc(var(--p)*6);text-align:left;line-height:1.25;color:#a39c8a}
 .discos li button :nth-child(3){grid-column:2;color:#7d7768}
@@ -318,9 +321,12 @@ html:not(.js) .op{color:var(--azul);margin-left:0;padding-left:0}
   :is(.plaquinha,.discos,#cantos) .tira{max-width:calc(100vw - var(--p)*32);white-space:normal}
   [data-vista=discos] .coisas>.on{opacity:0}
 }
+@media (min-aspect-ratio:1/1){
+  [data-vista=discos] .plaquinha{visibility:hidden}
+  .discos ol{max-height:calc(100vh - var(--p)*98);overflow-y:auto}
+}
 @media (max-height:480px) and (min-aspect-ratio:1/1){
   .discos{top:calc(var(--p)*8);transform:none;width:52vw}
-  .discos ol{max-height:calc(100vh - var(--p)*64);overflow-y:auto}
 }
 @media (prefers-reduced-motion:reduce){.digita,.linguas.pode,.discos{animation:none!important}}
 .sem-sala #sala,.sem-tv :is(#sala,.camera){display:none}
