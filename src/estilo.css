@@ -305,7 +305,7 @@ html:not(.js) .op{color:var(--azul);margin-left:0;padding-left:0}
 .periodos{display:flex;gap:calc(var(--p)*3);margin-bottom:calc(var(--p)*4)}
 .periodos button{padding:calc(var(--p)*3) calc(var(--p)*7);color:#a39c8a}
 .periodos button[aria-pressed=true]{color:var(--creme);background:#a01024}
-.discos ol{margin:0;padding:calc(var(--p)*4) 0;list-style:none;background:#000}
+.discos ol{scrollbar-width:thin;scrollbar-color:#7d7768 #000;margin:0;padding:calc(var(--p)*4) 0;list-style:none;background:#000}
 .discos li button{display:grid;grid-template-columns:calc(var(--p)*14) 1fr auto;gap:0 calc(var(--p)*4);width:100%;padding:calc(var(--p)*2) calc(var(--p)*6);text-align:left;line-height:1.25;color:#a39c8a}
 .discos li button :nth-child(3){grid-column:2;color:#7d7768}
 .discos li button :nth-child(4){grid-column:3;grid-row:1}
